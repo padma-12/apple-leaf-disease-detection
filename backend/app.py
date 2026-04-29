@@ -2,7 +2,7 @@ from flask import Flask, request, jsonify, render_template, send_from_directory
 import os
 import uuid
 import numpy as np
-from PIL import Image
+
 import io
 import base64
 from flask_cors import CORS
@@ -305,9 +305,11 @@ def load_models():
 #  IMAGE PREPROCESSING
 # ─────────────────────────────────────────────
 def preprocess_for_keras(image_path, target_size=(224, 224)):
-    img = Image.open(image_path).convert("RGB")
-    img = img.resize(target_size)
-    img_array = np.array(img) / 255.0
+    import cv2
+    img = cv2.imread(image_path)
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    img = cv2.resize(img, target_size)
+    img_array = img / 255.0
     img_array = np.expand_dims(img_array, axis=0)
     return img_array
 
@@ -555,4 +557,6 @@ if __name__ == "__main__":
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
     os.makedirs(app.config['AUDIO_FOLDER'], exist_ok=True)
     load_models()
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    import os
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
